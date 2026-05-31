@@ -17,8 +17,13 @@ from app.schemas import (
     QuestionCreate,
     QuestionRead,
     QuestionStatusUpdate,
+    QuestionUpdate,
 )
-from app.services.question_store import question_to_read, save_question
+from app.services.question_store import (
+    question_to_read,
+    save_question,
+    update_question_content,
+)
 
 router = APIRouter(prefix="/api/questions", tags=["questions"])
 
@@ -97,6 +102,30 @@ def get_question(
     if question is None:
         raise HTTPException(status_code=404, detail="Question not found.")
     return question_to_read(session, question)
+
+
+@router.put("/{question_id}", response_model=QuestionRead)
+def update_question(
+    question_id: int,
+    payload: QuestionUpdate,
+    session: Session = Depends(get_session),
+) -> QuestionRead:
+    question = session.get(Question, question_id)
+    if question is None:
+        raise HTTPException(status_code=404, detail="Question not found.")
+
+    try:
+        updated_question = update_question_content(
+            session,
+            question=question,
+            stem=payload.stem,
+            explanation=payload.explanation,
+            choices=payload.choices,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return question_to_read(session, updated_question)
 
 
 @router.patch("/{question_id}/status", response_model=QuestionRead)

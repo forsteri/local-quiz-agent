@@ -79,9 +79,27 @@ def test_quiz_api_flow() -> None:
         assert generated_body["source"] == "generated"
         assert len(generated_body["choices"]) == 4
 
+        updated = client.put(
+            f"/api/questions/{generated_body['id']}",
+            json={
+                "stem": "Reviewed generated practice question",
+                "explanation": "Reviewed explanation for the draft question.",
+                "choices": [
+                    {"text": "Reviewed correct choice", "is_correct": True},
+                    {"text": "Reviewed distractor 1", "is_correct": False},
+                    {"text": "Reviewed distractor 2", "is_correct": False},
+                    {"text": "Reviewed distractor 3", "is_correct": False},
+                ],
+            },
+        )
+        assert updated.status_code == 200
+        updated_body = updated.json()
+        assert updated_body["stem"] == "Reviewed generated practice question"
+        assert updated_body["choices"][0]["text"] == "Reviewed correct choice"
+
         draft_answer = client.post(
             f"/api/questions/{generated_body['id']}/answer",
-            json={"selected_choice_id": generated_body["choices"][0]["id"]},
+            json={"selected_choice_id": updated_body["choices"][0]["id"]},
         )
         assert draft_answer.status_code == 400
 

@@ -5,6 +5,7 @@ import type {
   ChoiceInput,
   ExplanationChatResponse,
   Question,
+  QuestionContentInput,
   QuestionStatus,
   Topic,
 } from "./types";
@@ -91,6 +92,16 @@ export function updateQuestionStatus(
   return request<Question>(`/api/questions/${questionId}/status`, {
     method: "PATCH",
     body: JSON.stringify({ status }),
+  });
+}
+
+export function updateQuestion(
+  questionId: number,
+  payload: QuestionContentInput,
+): Promise<Question> {
+  return request<Question>(`/api/questions/${questionId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
   });
 }
 

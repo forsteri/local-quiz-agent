@@ -12,7 +12,7 @@ type StudyScopeSelectorProps = {
 };
 
 function StudyScopeSelector({
-  title = "Study Scope",
+  title = "学習範囲",
   certifications,
   topics,
   selectedCertificationId,
@@ -29,7 +29,7 @@ function StudyScopeSelector({
       </div>
 
       <label>
-        Certification
+        資格
         <select
           value={selectedCertificationId}
           onChange={(event) => {
@@ -37,7 +37,7 @@ function StudyScopeSelector({
             onCertificationChange(value ? Number(value) : "");
           }}
         >
-          <option value="">Select</option>
+          <option value="">選択してください</option>
           {certifications.map((certification) => (
             <option key={certification.id} value={certification.id}>
               {certification.vendor ? `${certification.vendor} - ` : ""}
@@ -48,7 +48,7 @@ function StudyScopeSelector({
       </label>
 
       <label>
-        Topic
+        トピック
         <select
           value={selectedTopicId}
           onChange={(event) => {
@@ -57,7 +57,7 @@ function StudyScopeSelector({
           }}
           disabled={selectedCertificationId === ""}
         >
-          <option value="">All topics</option>
+          <option value="">すべてのトピック</option>
           {topics.map((topic) => (
             <option key={topic.id} value={topic.id}>
               {topic.name}

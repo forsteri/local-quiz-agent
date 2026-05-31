@@ -64,3 +64,9 @@ export type ChoiceInput = {
   text: string;
   is_correct: boolean;
 };
+
+export type QuestionContentInput = {
+  stem: string;
+  explanation: string;
+  choices: ChoiceInput[];
+};

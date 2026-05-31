@@ -50,6 +50,12 @@ class QuestionCreate(SQLModel):
     choices: list[ChoiceCreate] = Field(default_factory=list)
 
 
+class QuestionUpdate(SQLModel):
+    stem: str = Field(min_length=1)
+    explanation: str = Field(min_length=1)
+    choices: list[ChoiceCreate] = Field(default_factory=list)
+
+
 class QuestionRead(SQLModel):
     id: int
     certification_id: int

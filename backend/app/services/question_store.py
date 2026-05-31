@@ -59,6 +59,41 @@ def get_question_choices(session: Session, question_id: int) -> list[Choice]:
     )
 
 
+def update_question_content(
+    session: Session,
+    *,
+    question: Question,
+    stem: str,
+    explanation: str,
+    choices: Sequence[ChoiceLike],
+) -> Question:
+    if question.id is None:
+        raise RuntimeError("Question id is missing.")
+
+    validate_question_content(stem=stem, explanation=explanation, choices=choices)
+
+    question.stem = stem.strip()
+    question.explanation = explanation.strip()
+
+    for existing_choice in get_question_choices(session, question.id):
+        session.delete(existing_choice)
+
+    for position, choice in enumerate(choices):
+        session.add(
+            Choice(
+                question_id=question.id,
+                position=position,
+                text=choice.text.strip(),
+                is_correct=choice.is_correct,
+            )
+        )
+
+    session.add(question)
+    session.commit()
+    session.refresh(question)
+    return question
+
+
 def question_to_read(session: Session, question: Question) -> QuestionRead:
     if question.id is None:
         raise RuntimeError("Question id is missing.")
